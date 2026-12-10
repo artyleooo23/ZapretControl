@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import csv
 import os
+import re
 import shutil
 import subprocess
 import time
@@ -244,8 +245,19 @@ def _looks_like_tunnel(text: str) -> bool:
     return any(word in low for word in TUNNEL_KEYWORDS)
 
 
+_WIN_VAR = re.compile(r"%([A-Za-z_][A-Za-z0-9_]*)%")
+
+
 def _expand(path_template: str) -> Path:
-    return Path(os.path.expandvars(path_template.replace("/", os.sep)))
+    """Раскрыть переменные вида %LOCALAPPDATA% и ~ в пути.
+
+    Шаблоны берутся из реестра Windows и содержат %VAR%, но os.path.expandvars
+    раскрывает такой синтаксис только на Windows — на Linux раскрываем сами.
+    Неизвестная переменная остаётся как есть.
+    """
+    text = os.path.expandvars(path_template)
+    text = _WIN_VAR.sub(lambda m: os.environ.get(m.group(1), m.group(0)), text)
+    return Path(text.replace("/", os.sep))
 
 
 def _registry_icons() -> list[tuple[str, Path]]:

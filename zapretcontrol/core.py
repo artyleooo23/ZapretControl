@@ -2053,6 +2053,23 @@ def service_command(service_name: str = "zapret") -> str:
     return out.strip() if code == 0 else ""
 
 
+def _command_path_is_absolute(raw: str) -> bool:
+    """Абсолютный ли путь из командной строки.
+
+    Команда winws.exe — всегда Windows-путь, но разбирать её может и Linux:
+    `Path("C:/z/a.txt").is_absolute()` на posix равен False, поэтому букву диска
+    и UNC-префикс проверяем отдельно.
+    """
+    text = raw.strip()
+    if not text:
+        return False
+    if Path(text).is_absolute():
+        return True
+    if re.match(r"^[A-Za-z]:[\\/]", text):
+        return True
+    return text.startswith("\\\\")
+
+
 def referenced_ipset_files(command: str, zapret_dir: Path | str) -> list[Path]:
     """Все файлы из `--ipset=...` в команде winws/nfqws."""
     root = Path(zapret_dir)
@@ -2061,9 +2078,7 @@ def referenced_ipset_files(command: str, zapret_dir: Path | str) -> list[Path]:
         raw = (match.group(1) or match.group(2) or "").strip()
         if not raw:
             continue
-        path = Path(raw)
-        if not path.is_absolute():
-            path = root / raw
+        path = Path(raw) if _command_path_is_absolute(raw) else root / raw
         if path not in result:
             result.append(path)
     return result

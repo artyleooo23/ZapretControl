@@ -1,6 +1,9 @@
+import os
 import sys
 import unittest
 from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
@@ -30,9 +33,11 @@ class TunnelDetectionTest(unittest.TestCase):
 
 class ExpandPathTest(unittest.TestCase):
     def test_expand_vars(self):
-        path = vpn._expand("%LOCALAPPDATA%/Programs/X/X.exe")
-        self.assertTrue(str(path).endswith("Programs" + __import__("os").sep + "X" + __import__("os").sep + "X.exe"))
-        self.assertNotIn("%", str(path))
+        with TemporaryDirectory() as tmp, mock.patch.dict(os.environ, {"LOCALAPPDATA": tmp}):
+            path = vpn._expand("%LOCALAPPDATA%/Programs/X/X.exe")
+            self.assertTrue(str(path).endswith(os.sep.join(("Programs", "X", "X.exe"))), str(path))
+            self.assertNotIn("%", str(path))
+            self.assertEqual(Path(tmp), path.parents[2])
 
     def test_no_vars(self):
         p = vpn._expand("C:/foo/bar.exe")
