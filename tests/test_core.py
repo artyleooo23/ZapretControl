@@ -622,6 +622,18 @@ class AutostartTest(unittest.TestCase):
         except RuntimeError:
             self.skipTest("winreg unavailable")
 
+    def test_set_autostart_without_run_key(self):
+        """Ветки Run может не быть (чистая Windows) — выключение не должно падать."""
+        if not core.IS_WINDOWS:
+            self.skipTest("Windows only")
+        try:
+            import winreg
+        except ImportError:
+            self.skipTest("winreg unavailable")
+        with mock.patch.object(winreg, "OpenKey", side_effect=FileNotFoundError(2, "not found")):
+            self.assertIn("выключен", core.set_autostart(False))
+        self.assertFalse(core.is_autostart_enabled())
+
 
 class ApplyListChangesTest(unittest.TestCase):
     def test_engine_not_running_branch(self):

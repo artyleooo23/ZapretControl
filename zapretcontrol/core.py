@@ -2576,15 +2576,18 @@ def set_autostart(enabled: bool) -> str:
         except ImportError as exc:
             raise RuntimeError("Автозапуск доступен только на Windows") from exc
         run_key = r"Software\Microsoft\Windows\CurrentVersion\Run"
-        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, run_key, 0, winreg.KEY_SET_VALUE) as key:
-            if enabled:
+        if enabled:
+            # CreateKeyEx: ветки Run может не быть (чистая установка Windows).
+            with winreg.CreateKeyEx(winreg.HKEY_CURRENT_USER, run_key, 0, winreg.KEY_SET_VALUE) as key:
                 winreg.SetValueEx(key, APP_NAME, 0, winreg.REG_SZ, command)
-                return "Автозапуск включён"
-            try:
+            return "Автозапуск включён"
+        try:
+            with winreg.OpenKey(winreg.HKEY_CURRENT_USER, run_key, 0, winreg.KEY_SET_VALUE) as key:
                 winreg.DeleteValue(key, APP_NAME)
-            except OSError:
-                pass
-            return "Автозапуск выключен"
+        except OSError:
+            # Ветки нет или значения нет — выключать уже нечего.
+            pass
+        return "Автозапуск выключен"
     desktop_file = (
         Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config") / "autostart" / "zapretcontrol.desktop"
     )
