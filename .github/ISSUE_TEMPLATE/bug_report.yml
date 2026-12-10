@@ -1,0 +1,97 @@
+name: Ошибка / Bug report
+description: Что-то не работает — зависание, ошибка, домен не открывается
+title: "[bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Спасибо за отчёт. Чем больше деталей — тем быстрее получится починить.
+        Пожалуйста, не вставляйте ссылки на личные данные и ключи.
+
+  - type: input
+    id: version
+    attributes:
+      label: Версия ZapretControl
+      description: Видна в заголовке окна и в выводе `python main.py --version`
+      placeholder: "1.1.0"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: install
+    attributes:
+      label: Как запущена программа
+      options:
+        - Установщик (Setup.exe)
+        - Портативная сборка (ZapretControl.exe)
+        - Из исходников (python main.py)
+    validations:
+      required: true
+
+  - type: input
+    id: os
+    attributes:
+      label: Windows
+      description: Версия и разрядность, например «Windows 11 23H2 x64»
+      placeholder: "Windows 10 22H2 x64"
+    validations:
+      required: true
+
+  - type: input
+    id: zapret
+    attributes:
+      label: Сборка zapret и её путь
+      description: Например `C:\zapret\z`, версия из `service.bat`
+      placeholder: "C:\\zapret\\z, Flowseal 2.0.0"
+    validations:
+      required: false
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Где проблема
+      multiple: true
+      options:
+        - Домены и поддомены
+        - Простой режим
+        - Приложения
+        - Ремонт / проверка
+        - Стратегии
+        - Служба zapret
+        - Обновления
+        - VPN
+        - ИИ-ассистент
+        - Настройки и темы
+        - Установщик / удаление
+        - Linux
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Что вы сделали
+      description: По шагам, чтобы повторить
+      placeholder: |
+        1. Открыл вкладку «Ремонт»
+        2. Нажал «ПРОВЕРИТЬ»
+        3. ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Что ожидалось и что произошло
+    validations:
+      required: true
+
+  - type: textarea
+    id: log
+    attributes:
+      label: Журнал
+      description: Скопируйте текст из консоли программы (кнопка «Копировать») или `%LOCALAPPDATA%\ZapretControl\zapretcontrol.log`
+      render: text
+    validations:
+      required: false

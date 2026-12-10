@@ -1,0 +1,16 @@
+* text=auto eol=lf
+
+# Windows-скрипты и установщик должны оставаться с CRLF
+*.cmd text eol=crlf
+*.bat text eol=crlf
+*.nsi text eol=crlf
+*.ps1 text eol=crlf
+
+# Shell-скрипты — LF, иначе Linux не запустит
+*.sh text eol=lf
+
+# Бинарные файлы
+*.exe binary
+*.zip binary
+*.png binary
+*.ico binary

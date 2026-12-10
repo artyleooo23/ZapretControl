@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Вопрос по zapret, а не по программе
+    url: https://github.com/Flowseal/zapret-discord-youtube/issues
+    about: Стратегии, winws и блокировки обсуждаются в репозитории самой сборки.
+  - name: Исходный zapret (bol-van)
+    url: https://github.com/bol-van/zapret
+    about: Документация и Linux-версия движка.

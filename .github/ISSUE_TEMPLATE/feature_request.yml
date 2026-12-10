@@ -1,0 +1,38 @@
+name: Предложение / Feature request
+description: Идея, чего не хватает в программе
+title: "[idea] "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Какую задачу нужно решить
+      description: Что сейчас приходится делать вручную
+    validations:
+      required: true
+
+  - type: textarea
+    id: solution
+    attributes:
+      label: Как это могло бы выглядеть
+      description: Кнопка, вкладка, поле — как угодно
+    validations:
+      required: true
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Область
+      options:
+        - Домены и поддомены
+        - Приложения
+        - Ремонт
+        - Стратегии и служба
+        - Обновления
+        - VPN
+        - ИИ-ассистент
+        - Интерфейс и темы
+        - CLI
+        - Другое
+    validations:
+      required: true

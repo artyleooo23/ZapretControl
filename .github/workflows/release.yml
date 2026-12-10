@@ -1,0 +1,74 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    name: Windows build
+    runs-on: windows-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Read version from core.py
+        id: ver
+        shell: bash
+        run: |
+          version=$(python -c "from zapretcontrol.core import VERSION; print(VERSION)")
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "ZapretControl $version"
+
+      - name: Unit tests
+        env:
+          PYTHONIOENCODING: utf-8
+        run: python -m unittest discover -s tests -v
+
+      - name: Install PyInstaller
+        run: python -m pip install --upgrade pyinstaller
+
+      - name: Build ZapretControl.exe
+        env:
+          PYTHONIOENCODING: utf-8
+        run: python -m PyInstaller --noconfirm --clean ZapretControl.spec
+
+      - name: Install NSIS
+        shell: pwsh
+        run: |
+          if (-not (Get-Command makensis -ErrorAction SilentlyContinue)) {
+            choco install nsis -y --no-progress
+          }
+          echo "C:\Program Files (x86)\NSIS" | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
+
+      - name: Build installer
+        shell: bash
+        run: |
+          export PATH="/c/Program Files (x86)/NSIS:$PATH"
+          makensis "-DPRODUCT_VERSION=${{ steps.ver.outputs.version }}" installer/zapretcontrol.nsi
+          ls -l dist/*.exe
+
+      - name: Pack portable build
+        shell: bash
+        run: |
+          7z a "dist/ZapretControl-portable-${{ steps.ver.outputs.version }}.zip" ./dist/ZapretControl/* > /dev/null
+          ls -l dist/*.zip
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: ZapretControl ${{ steps.ver.outputs.version }}
+          tag_name: ${{ github.ref_type == 'tag' && github.ref_name || format('v{0}', steps.ver.outputs.version) }}
+          draft: true
+          generate_release_notes: true
+          files: |
+            dist/ZapretControl-Setup-${{ steps.ver.outputs.version }}.exe
+            dist/ZapretControl-portable-${{ steps.ver.outputs.version }}.zip
